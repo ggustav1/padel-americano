@@ -83,6 +83,13 @@ void main() {
     expect(find.text('Enter all scores to continue'), findsOneWidget);
     expect(c.tournament!.rounds.length, 1);
 
+    // No new-tournament button while the tournament is still running.
+    await tester.tap(find.byKey(const Key('tab-leaderboard')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('new-tournament')), findsNothing);
+    await tester.tap(find.byKey(const Key('tab-rounds')));
+    await tester.pumpAndSettle();
+
     await score(tester, 0, 0, 15);
     expect(find.text('15'), findsOneWidget);
     expect(find.text('6'), findsOneWidget);
@@ -224,6 +231,15 @@ void main() {
     await pumpApp(tester, store: store);
     await tester.pumpAndSettle();
     expect(place(1, '${name(0)} & ${name(1)}'), findsOneWidget);
+
+    // The finished leaderboard offers a new tournament, with the names kept.
+    await tester.tap(find.byKey(const Key('new-tournament')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete and start new'));
+    await tester.pumpAndSettle();
+    expect(find.text('Padel Americano'), findsOneWidget);
+    expect(find.text('Player8'), findsOneWidget);
+    expect(await store.read(TournamentController.tournamentKey), isNull);
   });
 
   testWidgets('many players and long names fit a small phone', (tester) async {

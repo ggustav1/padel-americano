@@ -6,9 +6,16 @@ import 'common.dart';
 import '../tournament_controller.dart';
 
 class LeaderboardView extends StatelessWidget {
-  const LeaderboardView({super.key, required this.controller});
+  const LeaderboardView({
+    super.key,
+    required this.controller,
+    required this.onNewTournament,
+  });
 
   final TournamentController controller;
+
+  /// Shown as a button once the tournament is finished.
+  final VoidCallback onNewTournament;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +45,7 @@ class LeaderboardView extends StatelessWidget {
       letterSpacing: 0.8,
     );
 
-    return ListView(
+    final list = ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
         if (t.finished && winners.isNotEmpty)
@@ -88,6 +95,21 @@ class LeaderboardView extends StatelessWidget {
           'does not cost you. Ties are split on total points, then wins.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: scheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+    if (!t.finished) return list;
+    return Column(
+      children: [
+        Expanded(child: list),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+          child: FilledButton.icon(
+            key: const Key('new-tournament'),
+            onPressed: onNewTournament,
+            icon: const Icon(Icons.restart_alt),
+            label: const Text('Start new tournament'),
           ),
         ),
       ],

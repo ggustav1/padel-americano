@@ -69,17 +69,21 @@ class _TournamentScreenState extends State<TournamentScreen> {
           _viewedRound = null;
         });
       case _MenuAction.newTournament:
-        final ok = await confirm(
-          context,
-          title: 'Start a new tournament?',
-          message:
-              'This deletes the current tournament and all its scores. '
-              'The player names are kept for the next setup.',
-          action: 'Delete and start new',
-          destructive: true,
-        );
-        if (ok) _c.reset();
+        await _newTournament();
     }
+  }
+
+  Future<void> _newTournament() async {
+    final ok = await confirm(
+      context,
+      title: 'Start a new tournament?',
+      message:
+          'This deletes the current tournament and all its scores. '
+          'The player names are kept for the next setup.',
+      action: 'Delete and start new',
+      destructive: true,
+    );
+    if (ok) _c.reset();
   }
 
   Future<void> _startFinals() async {
@@ -349,7 +353,10 @@ class _TournamentScreenState extends State<TournamentScreen> {
                   },
                   onFinish: _finish,
                 )
-              : LeaderboardView(controller: _c),
+              : LeaderboardView(
+                  controller: _c,
+                  onNewTournament: _newTournament,
+                ),
         ),
       ),
       bottomNavigationBar: NavigationBar(
