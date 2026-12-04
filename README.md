@@ -58,6 +58,16 @@ flutter test                 # unit and widget tests
 flutter analyze
 ```
 
+## Web deploy
+
+The web app is hosted on GitHub Pages from the `gh-pages` branch:
+<https://ggustav1.github.io/padel-americano/> (privacy policy at
+`/privacy.html`). To publish the current commit:
+
+```sh
+tool/deploy_web.sh
+```
+
 ## Release
 
 ```sh
