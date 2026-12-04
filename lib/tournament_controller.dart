@@ -26,6 +26,7 @@ class TournamentController extends ChangeNotifier {
   /// Names and points from the previous tournament, to prefill setup.
   List<String> lastNames = const [];
   int lastPoints = defaultPoints;
+  TournamentFormat lastFormat = TournamentFormat.americano;
 
   Future<void> load() async {
     try {
@@ -34,6 +35,10 @@ class TournamentController extends ChangeNotifier {
         final json = jsonDecode(setup) as Map<String, dynamic>;
         lastNames = (json['names'] as List).cast<String>();
         lastPoints = json['points'] as int;
+        lastFormat = TournamentFormat.values.firstWhere(
+          (f) => f.name == json['format'],
+          orElse: () => TournamentFormat.americano,
+        );
       }
       final raw = await _store.read(tournamentKey);
       if (raw != null) {
@@ -105,7 +110,11 @@ class TournamentController extends ChangeNotifier {
 
   // --- Mutations -----------------------------------------------------------
 
-  void startTournament(List<String> names, int pointsPerRound) {
+  void startTournament(
+    List<String> names,
+    int pointsPerRound, {
+    TournamentFormat format = TournamentFormat.americano,
+  }) {
     if (names.length < Tournament.minPlayers ||
         names.length > Tournament.maxPlayers) {
       throw ArgumentError('Player count out of range: ${names.length}');
@@ -116,15 +125,21 @@ class TournamentController extends ChangeNotifier {
         for (var i = 0; i < names.length; i++) Player(id: i, name: names[i]),
       ],
       pointsPerRound: pointsPerRound,
+      format: format,
       seed: _fixedSeed ?? Random().nextInt(1 << 31),
     );
     t.rounds.add(Scheduler.nextRound(t));
     _tournament = t;
     lastNames = [...names];
     lastPoints = pointsPerRound;
+    lastFormat = format;
     _store.write(
       lastSetupKey,
-      jsonEncode({'names': lastNames, 'points': lastPoints}),
+      jsonEncode({
+        'names': lastNames,
+        'points': lastPoints,
+        'format': lastFormat.name,
+      }),
     );
     _changed();
   }

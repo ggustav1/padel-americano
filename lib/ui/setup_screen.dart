@@ -17,11 +17,13 @@ class _SetupScreenState extends State<SetupScreen> {
   final List<TextEditingController> _fields = [];
   final List<FocusNode> _focus = [];
   late int _points;
+  late TournamentFormat _format;
 
   @override
   void initState() {
     super.initState();
     _points = widget.controller.lastPoints;
+    _format = widget.controller.lastFormat;
     final names = widget.controller.lastNames;
     if (names.isEmpty) {
       for (var i = 0; i < Tournament.minPlayers; i++) {
@@ -96,7 +98,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
   void _start() {
     if (_problem != null) return;
-    widget.controller.startTournament(_names, _points);
+    widget.controller.startTournament(_names, _points, format: _format);
   }
 
   void _onSubmitted(int index) {
@@ -147,7 +149,7 @@ class _SetupScreenState extends State<SetupScreen> {
                           ),
                         ),
                         Text(
-                          'Everyone plays with and against everyone',
+                          'Americano and Mexicano tournaments',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
@@ -156,6 +158,37 @@ class _SetupScreenState extends State<SetupScreen> {
                     ),
                   ),
                 ],
+              ),
+              const SectionLabel('Format'),
+              SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<TournamentFormat>(
+                  showSelectedIcon: false,
+                  segments: [
+                    for (final f in TournamentFormat.values)
+                      ButtonSegment(
+                        value: f,
+                        label: Text(f.label, key: Key('format-${f.name}')),
+                      ),
+                  ],
+                  selected: {_format},
+                  onSelectionChanged: (s) => setState(() => _format = s.first),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                switch (_format) {
+                  TournamentFormat.americano =>
+                    'Partners rotate so everyone plays with and against '
+                        'everyone.',
+                  TournamentFormat.mexicano =>
+                    'After a random first round, players are matched by '
+                        'leaderboard position, so matches get more even.',
+                },
+                key: const Key('format-description'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
               SectionLabel(
                 'Players',

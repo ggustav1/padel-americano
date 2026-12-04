@@ -268,7 +268,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_tab == 0 ? 'Americano' : 'Leaderboard'),
+        title: Text(_tab == 0 ? t.format.label : 'Leaderboard'),
         actions: [
           PopupMenuButton<_MenuAction>(
             key: const Key('menu'),

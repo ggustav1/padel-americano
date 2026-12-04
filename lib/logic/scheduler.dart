@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../models.dart';
+import 'standings.dart';
 
 /// How often players have partnered, opposed and rested so far.
 ///
@@ -67,7 +68,14 @@ class PairStats {
   }
 }
 
-/// Generates Americano rounds one at a time.
+/// Generates rounds one at a time, for Americano or Mexicano.
+///
+/// **Mexicano:** the first round is random. After that the players are taken
+/// in leaderboard order, four per court (court 1 gets ranks 1-4), and on each
+/// court the best and the worst of the four play the two in the middle
+/// (1st + 4th v 2nd + 3rd). Extra players rest in fair rotation.
+///
+/// **Americano:**
 ///
 /// * Player counts `4k` and `4k+1` use a round-robin (circle method) partner
 ///   schedule: every player partners every other player exactly once per
@@ -92,7 +100,10 @@ class Scheduler {
 
     final List<List<int>> teams;
     final List<int> resting;
-    if (n % 4 <= 1) {
+    if (t.format == TournamentFormat.mexicano) {
+      resting = _pickResting(n, stats, rng);
+      teams = _mexicanoTeams(t, resting, rng);
+    } else if (n % 4 <= 1) {
       final result = _circleRound(n, roundIndex, t.seed);
       teams = _groupTeams(result.teams, stats, rng);
       resting = result.resting;
@@ -115,6 +126,31 @@ class Scheduler {
       matches: matches,
       resting: resting..sort(),
     );
+  }
+
+  /// Mexicano pairing: the non-resting players in leaderboard order (random
+  /// in the first round), four per court, 1st + 4th against 2nd + 3rd.
+  static List<List<int>> _mexicanoTeams(
+    Tournament t,
+    List<int> resting,
+    Random rng,
+  ) {
+    final List<int> order;
+    if (t.rounds.isEmpty) {
+      order = [for (final p in t.players) p.id]..shuffle(rng);
+    } else {
+      order = [for (final s in computeStandings(t)) s.player.id];
+    }
+    final active = [
+      for (final id in order)
+        if (!resting.contains(id)) id,
+    ];
+    return [
+      for (var i = 0; i < active.length; i += 4) ...[
+        [active[i], active[i + 3]],
+        [active[i + 1], active[i + 2]],
+      ],
+    ];
   }
 
   /// Partner pairs for [roundIndex] from a round-robin over a per-cycle

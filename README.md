@@ -1,10 +1,13 @@
 # Padel Americano
 
-Flutter app for running a padel Americano tournament on one device. No
+Flutter app for running a padel Americano or Mexicano tournament on one
+device. No
 accounts, no network: the active tournament is auto-saved locally.
 
 ## Features
 
+- Two formats, chosen at setup: Americano (partners rotate) and Mexicano
+  (paired by leaderboard position).
 - 4–24 players. Courts = players / 4 (rounded down); extra players rest,
   rotated so everyone rests equally often.
 - Rounds are generated one at a time and can continue for as long as you like.
@@ -33,6 +36,14 @@ leaderboard: 1st + 2nd, 3rd + 4th, and so on.
 ## Scheduling
 
 `lib/logic/scheduler.dart`
+
+### Mexicano
+
+The first round is random. After that the non-resting players are taken in
+leaderboard order, four per court (court 1 gets ranks 1–4), and on each court
+1st + 4th play 2nd + 3rd. Extra players rest in fair rotation.
+
+### Americano
 
 - **4k and 4k+1 players** (4, 5, 8, 9, 12, ...): round-robin partner schedule.
   Everyone partners everyone exactly once per cycle of `n-1` (or `n`) rounds.

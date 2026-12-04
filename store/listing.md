@@ -15,7 +15,7 @@ Fallbacks: `Padel Americano Tournament`, `Americano: Padel Tournaments`.
 
 - **App Store subtitle (30):** `Tournaments, scores & finals`
 - **Google Play short description (80):**
-  `Run a padel Americano tournament: fair rounds, live leaderboard and finals.`
+  `Padel Americano and Mexicano tournaments: fair rounds, leaderboard and finals.`
 - **App Store promotional text (170):**
   `Set up a padel Americano in seconds. Fair partner rotation, quick score entry, a live leaderboard and optional finals. No account, no ads, works offline.`
 
@@ -28,13 +28,16 @@ padel,americano,tournament,score,scoreboard,leaderboard,tennis,turnering,mexican
 ## Description (both stores)
 
 ```
-Padel Americano runs your Americano tournament from start to finish, right on your phone.
+Padel Americano runs your Americano or Mexicano tournament from start to finish, right on your phone.
 
 Add the players, choose how many points each round is played to, and start. The app decides who plays with and against whom, so everyone gets to partner with everyone.
 
+TWO FORMATS
+• Americano: partners rotate so everyone plays with and against each other
+• Mexicano: after a random first round, players are matched by leaderboard position, so matches get more even
+
 FAIR ROUNDS
 • 4 to 24 players, on as many courts as you have groups of four
-• Partners and opponents are rotated so everyone plays with and against each other
 • With extra players, sitting out is rotated evenly
 
 QUICK SCORING

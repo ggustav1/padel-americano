@@ -2,6 +2,18 @@
 /// JSON round-tripping so the active tournament can be auto-saved.
 library;
 
+enum TournamentFormat {
+  /// Partners rotate so everyone plays with and against everyone.
+  americano('Americano'),
+
+  /// After a random first round, players are paired by leaderboard position.
+  mexicano('Mexicano');
+
+  const TournamentFormat(this.label);
+
+  final String label;
+}
+
 class Player {
   Player({required this.id, required this.name});
 
@@ -145,6 +157,7 @@ class Tournament {
     List<Round>? rounds,
     this.finished = false,
     this.playoffs,
+    this.format = TournamentFormat.americano,
   }) : rounds = rounds ?? [];
 
   static const int minPlayers = 4;
@@ -153,6 +166,8 @@ class Tournament {
   static const int maxPoints = 99;
 
   final List<Player> players;
+
+  final TournamentFormat format;
 
   /// Points per match for rounds generated from now on.
   int pointsPerRound;
@@ -175,6 +190,7 @@ class Tournament {
 
   Map<String, dynamic> toJson() => {
     'version': 1,
+    'format': format.name,
     'players': players.map((p) => p.toJson()).toList(),
     'pointsPerRound': pointsPerRound,
     'seed': seed,
@@ -193,6 +209,11 @@ class Tournament {
         .map((r) => Round.fromJson(r as Map<String, dynamic>))
         .toList(),
     finished: json['finished'] as bool? ?? false,
+    // Tournaments saved before formats existed are Americano.
+    format: TournamentFormat.values.firstWhere(
+      (f) => f.name == json['format'],
+      orElse: () => TournamentFormat.americano,
+    ),
     playoffs: json['playoffs'] == null
         ? null
         : Playoffs.fromJson(json['playoffs'] as Map<String, dynamic>),

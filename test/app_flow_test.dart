@@ -238,8 +238,31 @@ void main() {
     await tester.tap(find.text('Delete and start new'));
     await tester.pumpAndSettle();
     expect(find.text('Padel Americano'), findsOneWidget);
-    expect(find.text('Player8'), findsOneWidget);
+    expect(find.text('Player1'), findsOneWidget);
     expect(await store.read(TournamentController.tournamentKey), isNull);
+  });
+
+  testWidgets('Mexicano can be chosen at setup', (tester) async {
+    final c = await pumpApp(tester);
+    await enterPlayers(tester, ['Anna', 'Bo', 'Carl', 'Dea']);
+    expect(find.textContaining('Partners rotate'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('format-mexicano')));
+    await tester.tap(find.byKey(const Key('format-mexicano')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('leaderboard position'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('start-tournament')));
+    await tester.pumpAndSettle();
+    expect(c.tournament!.format.name, 'mexicano');
+    expect(find.text('Mexicano'), findsOneWidget);
+    expect(find.byKey(const Key('mexicano-note')), findsOneWidget);
+    expect(find.byKey(const Key('coverage')), findsNothing);
+
+    // The choice is remembered for the next setup.
+    c.reset();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('leaderboard position'), findsOneWidget);
   });
 
   testWidgets('many players and long names fit a small phone', (tester) async {

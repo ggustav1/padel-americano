@@ -154,10 +154,42 @@ class RoundView extends StatelessWidget {
                     ],
                   ),
                 ),
-              if (!isPlayoff)
+              if (!isPlayoff && t.format == TournamentFormat.americano)
                 _CoverageNote(
                   partnered: stats.partneredPairs,
                   total: stats.totalPairs,
+                ),
+              if (!isPlayoff && t.format == TournamentFormat.mexicano)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.leaderboard_outlined,
+                        size: 18,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          round.number == 1
+                              ? 'The first round is drawn at random. After '
+                                    'that, courts follow the leaderboard.'
+                              : 'Courts follow the leaderboard: on each '
+                                    'court the highest and lowest ranked '
+                                    'play the two in between.',
+                          key: const Key('mexicano-note'),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
             ],
           ),
